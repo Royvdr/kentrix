@@ -1,0 +1,14 @@
+streamlit
+pandas
+numpy
+Pillow
+easyocr
+requests
+joblib
+opencv-python-headless
+openai
+python-dotenv
+ultralytics
+plotly
+openpyxl
+fpdf
