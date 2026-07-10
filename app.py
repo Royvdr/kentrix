@@ -302,7 +302,7 @@ st.markdown("""
         cursor: pointer !important;
         font-size: 0px !important;
         line-height: 0 !important;
-        position: absolute !absolute;
+        position: absolute !important;
         top: 0 !important;
         left: 0 !important;
         display: block !important;
@@ -539,7 +539,6 @@ with st.sidebar:
         target_lang_str = "Dutch (Nederlands)" if st.session_state['active_lang'] == "NL" else "English"
         closing_affirmation = "Ik heb uw simulatie-aanvragen direct op het scherm gevisualiseerd." if st.session_state['active_lang'] == "NL" else "I visualized your questions on-screen for you to see."
         
-        # SYSTEM PARITY PROMPT LOCKDOWN: Wipes out Legacy halucinations and restricts output strictly to state facts
         context_prompt = (
             "You are K.E.N.T., the elite expert automotive navigation terminal agent. "
             f"Active vehicle specifications dataset: {current_data if current_data else 'No active telemetry scanned.'}. "
@@ -572,7 +571,6 @@ with st.sidebar:
                         action_data = json.loads(parts[1].strip())
                         if action_data.get("action") == "update_notes":
                             raw_text_payload = action_data.get("text", "")
-                            # SYSTEM INTERCEPT ROUTINE: Wipes away contextual preambles automatically
                             sanitized_text_payload = re.sub(r'(?i)^.*(summary|text|description|notes|payload|summary:):\s*', '', raw_text_payload)
                             st.session_state['seller_notes_val'] = sanitized_text_payload.strip()
                             st.session_state['agent_cleared_zones'] = action_data.get("clear_zones", [])
@@ -873,7 +871,7 @@ def generate_bulk_pdf_bytes(df, active_lang):
     pdf.set_text_color(0, 230, 118)
     pdf.set_font("Helvetica", style="B", size=14)
     pdf.set_xy(95, 15)
-    fleet_title = "K E N T R I X   F L E E T   I N V E N T O R Y" if active_lang == "EN" else "K E N T R I X   W A G E N P A R K   I N V E N T A R I S"
+    fleet_title = "K E N T R I X   F L E E T   I N V E N T O RY" if active_lang == "EN" else "K E N T R I X   W A G E N P A R K   I N V E N T A R I S"
     pdf.cell(100, 14, txt=clean_txt(fleet_title), ln=True, align="R")
     
     pdf.set_xy(10, 55)
@@ -946,7 +944,7 @@ if st.session_state['app_mode_idx'] == 0:
         if run_vision and uploaded_file is None and not run_agent_override: st.error(t['err_no_photo']); st.stop()
         elif run_manual and not manual_plate and not run_agent_override: st.error(t['err_no_plate']); st.stop()
             
-        # --- PARENT CONTEXT FOCUS SYSTEM CORRECTION FRAMEWORK: Force stable vertical viewport alignment ---
+        # --- PARENT CONTEXT FOCUS SYSTEM CORRECTION FRAMEWORK: Targeted Container Alignment Lock ---
         if run_vision and img is not None and not run_agent_override:
             image_placeholder.empty()
             buffered = BytesIO()
@@ -954,15 +952,14 @@ if st.session_state['app_mode_idx'] == 0:
             img_str = base64.b64encode(buffered.getvalue()).decode()
             
             st.markdown(f"""
-            <div id="scanning-anchor" style="scroll-margin-top: 15px;"></div>
             <script>
                 setTimeout(() => {{
                     var parentDoc = window.parent.document;
-                    var target = parentDoc.getElementById("scanning-anchor") || parentDoc.querySelector('[data-testid="stStatus"]');
+                    var target = parentDoc.querySelector('[data-testid="stFileUploader"]') || parentDoc.querySelector('[data-testid="stStatus"]');
                     if (target) {{
-                        target.scrollIntoView({{behavior: "smooth", block: "start"}});
+                        target.scrollIntoView({{behavior: "smooth", block: "center"}});
                     }}
-                }}, 300);
+                }}, 500);
             </script>
             <div style="position: relative; border-radius: 6px; overflow: hidden; border: 2px solid rgba(0, 230, 118, 0.4); margin-bottom: 25px;">
                 <img src="data:image/jpeg;base64,{img_str}" style="width: 100%; display: block;" />
@@ -1158,7 +1155,6 @@ if st.session_state['app_mode_idx'] == 0:
             
             has_negation = any(n in clause for n in ['geen', 'verwijderd', 'niet meer', 'verdwenen', 'vrij van', 'no longer', 'removed', 'fixed', 'repaired', 'clear of', 'weg', 'vervangen', 'vernieuwd', 'replaced', 'renewed', 'new', 'nieuw', 'fixed up', 'erased', 'repaired bumper', 'new bumper'])
             
-            # MASSIVELY EXPANDED COMPONENT INTERPRETATION VOCABULARY ENGINE
             c_good = any(g in clause for g in ['is goed', 'heel goed', 'erg goed', 'uitstekend', 'perfect', 'excellent', 'topklasse', 'vervallen', 'nieuw', 'vernieuwd', 'pluspunt', 'goed onderhouden', 'super', 'top', 'fantastisch', 'heerlijk', 'good', 'very good', 'great', 'nice', 'mint', 'pristine', 'new', 'renewed', 'replaced', 'repaired', 'fine', 'fixed', 'restored', 'perfect condition', 'working well']) or bool(re.search(r'(draait|loopt|schakelt|rijdt|start|motor|engine|runs|drives|shifts|fixed|repaired|bumper|tires|tyres|wheels)\s*(is\s*)?(erg\s+|very\s+)?(goed|netjes|prima|perfect|soepel|honderd|super|top|fantastisch|heerlijk|great|excellent|amazing|smoothly|smooth|flawless|good|fine|new|fixed)', clause))
             c_minor = any(k in clause for k in ['klein', 'kras', 'licht', 'oppervlakkig', 'scratch', 'minor', 'small', 'subtiel', 'plek', 'miniem', 'schaaf', 'steenslag', 'deukje', 'krasje', 'beperkt', 'lichte', 'vervangen', 'moet worden vervangen', 'versleten', 'slijtage', 'bandenwissel', 'onderhoud', 'ster', 'sterretje', 'chip', 'barstje', 'pitje', 'crack', 'pitjes', 'dent', 'dents', 'scratches', 'chips', 'slight', 'light wear', 'blemish', 'blemishes'])
             c_major = any(k in clause for k in ['veel', 'groot', 'kapot', 'broken', 'destroy', 'heavy', 'major', 'total', 'crash', 'barst', 'gescheurd', 'ernstig', 'flinke', 'flink', 'totaal', 'misfire', 'revisie', 'gebroken', 'defect', 'storing', 'kapotte', 'lekkage', 'lekkages', 'olielek', 'leak', 'leakage', 'damaged', 'failed', 'bad', 'defective', 'cracked', 'worn out', 'all damaged', 'ruined'])
@@ -1231,6 +1227,9 @@ if st.session_state['app_mode_idx'] == 0:
                     if c_has_left:  s_left = update_zone_status(s_left, tier)
                     if c_has_right: s_right = update_zone_status(s_right, tier)
                 
+            if (c_has_front or c_has_rear) and any(b in clause for b in ['bumper', 'bumper']) and tier in [3, 4]:
+                premium_boost += 0.04
+
             if is_windshield:     s_windshield = update_zone_status(s_windshield, tier)
             if is_rear_window:    s_rear_window = update_zone_status(s_rear_window, tier)
             if is_roof_glass:     s_roof = update_zone_status(s_roof, tier)
@@ -1266,25 +1265,33 @@ if st.session_state['app_mode_idx'] == 0:
             if status == 1: return (max_weight * 0.35) * severity_factor
             return 0.0
 
-        total_penalty = 0.0
-        total_penalty += segment_penalty(s_front, 0.35)
-        total_penalty += segment_penalty(s_rear, 0.15)
-        total_penalty += segment_penalty(s_left, 0.10)
-        total_penalty += segment_penalty(s_right, 0.10)
-        total_penalty += segment_penalty(s_windshield, 0.02)
-        total_penalty += segment_penalty(s_roof, 0.01)
-        total_penalty += segment_penalty(s_rear_window, 0.02)
-        total_penalty += segment_penalty(s_wlf, 0.05)
-        total_penalty += segment_penalty(s_wlr, 0.05)
-        total_penalty += segment_penalty(s_wrf, 0.05)
-        total_penalty += segment_penalty(s_wrr, 0.05)
+        # --- SYSTEM ENGINE UPGRADE: ISOLATE STRUCTURAL FAULTS FROM WEAR-AND-TEAR ITEMS ---
+        structural_chassis_penalty = (
+            segment_penalty(s_front, 0.35) + 
+            segment_penalty(s_rear, 0.15) + 
+            segment_penalty(s_left, 0.10) + 
+            segment_penalty(s_right, 0.10)
+        )
+
+        total_penalty = structural_chassis_penalty + (
+            segment_penalty(s_windshield, 0.02) + 
+            segment_penalty(s_roof, 0.01) + 
+            segment_penalty(s_rear_window, 0.02) + 
+            segment_penalty(s_wlf, 0.05) + 
+            segment_penalty(s_wlr, 0.05) + 
+            segment_penalty(s_wrf, 0.05) + 
+            segment_penalty(s_wrr, 0.05)
+        )
 
         base_poor_mod = 0.55  
         calculated_baseline_mod = max(0.20, base_poor_mod - total_penalty)
         
-        if s_front == 2 or s_rear == 2 or total_penalty > 0.15: initial_sim_mod = calculated_baseline_mod
-        elif total_penalty > 0: initial_sim_mod = 0.85
-        else: initial_sim_mod = 1.0
+        if s_front == 2 or s_rear == 2 or structural_chassis_penalty > 0.15: 
+            initial_sim_mod = calculated_baseline_mod
+        elif total_penalty > 0: 
+            initial_sim_mod = max(0.82, 1.0 - total_penalty)
+        else: 
+            initial_sim_mod = 1.0
         
         raw_extracted_km = data['nlp_data'].get('kilometerstand', 0)
         if st.session_state.get('agent_mileage_override'):
@@ -1440,7 +1447,7 @@ if st.session_state['app_mode_idx'] == 0:
                     st.markdown(f"<p class='sub-text' style='text-align:center; color:#94a3b8; margin-top:5px; margin-bottom:5px;'>{t['radar_title']}</p>", unsafe_allow_html=True)
                     st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
 
-                # SYSTEM UX CARD ENCLOSURE: Encapsulate forecast timelines smoothly inside premium accent glass-card
+                # SYSTEM UX CARD ENCLOSURE: Encapsulate forecast timelines smoothly inside premium glass card
                 fig_dep = go.Figure()
                 fig_dep.add_trace(go.Scatter(
                     x=[2026, 2027, 2028, 2029, 2030, 2031],
@@ -1465,9 +1472,9 @@ if st.session_state['app_mode_idx'] == 0:
                     margin=dict(l=40, r=20, t=65, b=20), height=300, showlegend=False
                 )
                 
-                st.markdown("<div style='margin-top:25px;'></div>", unsafe_allow_html=True)
-                with st.container():
-                    st.plotly_chart(fig_dep, use_container_width=True, config={'displayModeBar': False})
+                st.markdown("<div class='st-transition-glow glass-card' style='margin-top:25px;'>", unsafe_allow_html=True)
+                st.plotly_chart(fig_dep, use_container_width=True, config={'displayModeBar': False})
+                st.markdown("</div>", unsafe_allow_html=True)
 
                 report_pdf_bytes = generate_pdf_bytes(data, sim_final_val, st.session_state['active_lang'], km_display_str)
                 st.markdown("<div style='margin-top:12px;'>", unsafe_allow_html=True)
@@ -1536,6 +1543,19 @@ if st.session_state['app_mode_idx'] == 0:
             flaw_display = format_list_to_string(data['nlp_data'].get('key_flaw', t['not_mentioned']))
             perk_display = format_list_to_string(data['nlp_data'].get('best_feature', t['not_mentioned']))
 
+            # --- SYSTEM INTELLIGENCE RE-ROUTE: AUTOMATIC REPAIRED COMPONENT PARSING LAYER ---
+            raw_flaws = [f.strip() for f in flaw_display.split(',') if f.strip()]
+            raw_perks = [p.strip() for p in perk_display.split(',') if p.strip()]
+            cleaned_flaws = []
+            for flaw in raw_flaws:
+                if any(w in flaw.lower() for w in ['repair', 'fix', 'new', 'replace', 'nieuw', 'vervangen', 'vernieuwd', 'gerepareerd', 'goed', 'good', 'excellent']):
+                    if flaw not in raw_perks:
+                        raw_perks.append(flaw)
+                else:
+                    cleaned_flaws.append(flaw)
+            flaw_display = ", ".join(cleaned_flaws) if cleaned_flaws else t['not_mentioned']
+            perk_display = ", ".join(raw_perks) if raw_perks else t['not_mentioned']
+
             unified_nlp_html = f"""
             <div class='st-transition-glow glass-card' style='margin-top: 20px; border-left: 3px solid #00e676; padding: 24px; position: relative;'>
                 <h3 style='margin-top:0; margin-bottom: 20px; color: #00e676; font-size: 1.2rem; font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 12px rgba(0,230,118,0.4);'>{t['nlp_title']}</h3>
@@ -1573,8 +1593,36 @@ if st.session_state['app_mode_idx'] == 0:
             """
             st.markdown(unified_nlp_html.replace('\n', ' ').strip(), unsafe_allow_html=True)
             
-            st.sidebar.divider()
-            st.markdown(f"<p style='opacity:0.5; font-size:0.8rem; text-align:center;'>{t['powered_by']} {data.get('strategy', 'Unknown')}</p>", unsafe_allow_html=True)
+            # STABLE FIRST TIME CHAT FLOW TUNNELING GATEWAY
+            current_display_price = st.session_state.get('sim_final_val', 0)
+            if current_display_price == 0:
+                current_display_price = adjusted_base_estimated_value
+
+            price_string_payload = f"EUR {current_display_price:,.2f}"
+
+            persona = get_car_persona(catalog_price, data.get('car_age', 0), data.get('pk_val', 0))
+            generated_pitch = generate_auto_listing(
+                target_brand, 
+                data.get('specific_model', ''), 
+                data['nlp_data'], 
+                price_string_payload, 
+                data.get('apk_date', ''), 
+                data.get('display_color', ''), 
+                persona, 
+                km_display_str
+            )
+            
+            if generated_pitch:
+                title_text = t['listing_title'].strip()
+                if kent_base64:
+                    header_html = f'<div style="display:flex;align-items:center;gap:16px;margin-top:0;margin-bottom:15px;"><img src="data:image/png;base64,{kent_base64}" style="height:56px;width:auto;mix-blend-mode:screen;filter:drop-shadow(0px 0px 12px rgba(0,245,255,0.6));display:inline-block;vertical-align:middle;" /><h3 style="margin:0;color:#00f5ff;font-size:1.2rem;font-family:\'Syncopate\',sans-serif;text-transform:uppercase;letter-spacing:1px;display:inline-block;vertical-align:middle;text-shadow:0 0 12px rgba(0,245,255,0.3);">{title_text}</h3></div>'
+                else:
+                    header_html = f'<h3 style="margin-top:0;margin-bottom:15px;color:#00f5ff;font-size:1.2rem;font-family:\'Syncopate\',sans-serif;text-transform:uppercase;letter-spacing:1px;text-shadow:0 0 12px rgba(0,245,255,0.3);">{title_text}</h3>'
+                
+                st.markdown(f"<div class='st-transition-glow glass-card' style='margin-top:20px;border-left:3px solid #00e676;'>{header_html}<p style='color:#e2e8f0;line-height:1.6;font-size:1rem;white-space:pre-wrap;'>{generated_pitch}</p></div>", unsafe_allow_html=True)
+
+        st.sidebar.divider()
+        st.markdown(f"<p style='opacity:0.5; font-size:0.8rem; text-align:center;'>{t['powered_by']} {data.get('strategy', 'Unknown')}</p>", unsafe_allow_html=True)
 
     elif not uploaded_file and not manual_plate: pass
 
